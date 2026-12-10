@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .                 # Dockerfile en este directorio
+    ports:
+     - "8080:8080"          # host:contenedor
+    environment:
+      REDIS_HOST: redis
+    depends_on:
+      - redis
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis-data:/data
+volumes:
+  redis-data:
