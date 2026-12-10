@@ -1,0 +1,17 @@
+steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - '${_IMG}:$SHORT_SHA'
+      - '-t'
+      - '${_IMG}:latest'
+      - '.'
+images:
+  - '${_IMG}:$SHORT_SHA'
+  - '${_IMG}:latest'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+substitutions:
+  _IMG: 'europe-southwest1-docker.pkg.dev/aso-egm/s07-pei2/s07-web-nginx'

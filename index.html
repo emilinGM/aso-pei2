@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proyecto X — El Siguiente Estándar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            void: '#07080c',
+            surface: '#0f1118',
+            surfaceBorder: '#1c202e',
+            accentCyan: '#00f5d4',
+            accentViolet: '#7b2cbf',
+            accentBlue: '#3b82f6'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Estilos personalizados para efectos de luz y desenfoque */
+    body {
+      background-color: #07080c;
+      color: #e2e8f0;
+      overflow-x: hidden;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Malla de ruido y resplandor ambiental */
+    .glow-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.35;
+    }
+
+    .ambient-1 {
+      top: 15%;
+      left: 20%;
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, #7b2cbf 0%, rgba(123,44,191,0) 70%);
+      animation: floatAmbient 12s ease-in-out infinite alternate;
+    }
+
+    .ambient-2 {
+      top: 40%;
+      right: 15%;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, #00f5d4 0%, rgba(0,245,212,0) 70%);
+      animation: floatAmbient 16s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes floatAmbient {
+      0% { transform: translate(0px, 0px) scale(1); }
+      100% { transform: translate(50px, -40px) scale(1.15); }
+    }
+
+    /* Efecto Redacted / Spoiler */
+    .spoiler-text {
+      background: #171b26;
+      color: transparent;
+      user-select: none;
+      filter: blur(6px);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      border-radius: 4px;
+      padding: 0 4px;
+      display: inline-block;
+    }
+
+    .teaser-card:hover .spoiler-text {
+      background: transparent;
+      color: #cbd5e1;
+      filter: blur(0px);
+      user-select: text;
+    }
+
+    /* Glitch sutil para titulares */
+    .glitch-title {
+      position: relative;
+    }
+    .glitch-title::after {
+      content: attr(data-text);
+      position: absolute;
+      left: 1px;
+      text-shadow: -1px 0 rgba(0, 245, 212, 0.7);
+      top: 0;
+      color: #fff;
+      overflow: hidden;
+      clip: rect(0, 900px, 0, 0);
+      animation: glitch-anim 4s infinite linear alternate-reverse;
+    }
+    @keyframes glitch-anim {
+      0% { clip: rect(10px, 9999px, 15px, 0); }
+      5% { clip: rect(60px, 9999px, 85px, 0); }
+      10% { clip: rect(20px, 9999px, 35px, 0); }
+      15% { clip: rect(0, 0, 0, 0); }
+      100% { clip: rect(0, 0, 0, 0); }
+    }
+
+    /* Canvas para partículas interactivas */
+    #particle-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-cyan-500/30 selection:text-cyan-200 relative">
+
+  <!-- Resplandores atmosféricos -->
+  <div class="glow-orb ambient-1"></div>
+  <div class="glow-orb ambient-2"></div>
+
+  <!-- Canvas interactivo con constelación de partículas fluidas -->
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- Contenedor Principal -->
+  <div class="relative z-10 flex flex-col min-h-screen">
+
+    <!-- Barra de Navegación Minimalista -->
+    <header class="w-full px-6 py-6 md:px-12 flex justify-between items-center backdrop-blur-md bg-void/50 border-b border-surfaceBorder/40">
+      <div class="flex items-center space-x-3">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-cyan-400 via-indigo-500 to-fuchsia-500 p-[1.5px] shadow-lg shadow-cyan-500/20">
+          <div class="w-full h-full bg-void rounded-[7px] flex items-center justify-center font-mono text-xs font-black text-cyan-400">
+            Ω
+          </div>
+        </div>
+        <span class="font-mono text-sm tracking-widest uppercase font-bold text-slate-300">Project<span class="text-accentCyan">_Zero</span></span>
+      </div>
+
+      <!-- Badge de estado de despliegue -->
+      <div class="hidden sm:flex items-center space-x-2 px-3 py-1.5 rounded-full bg-surfaceBorder/60 border border-slate-700/60 backdrop-blur-md text-xs font-mono">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        </span>
+        <span class="text-slate-400">PROTOCOLO: <strong class="text-slate-200">CONFIDENCIAL</strong></span>
+      </div>
+
+      <!-- Botón de compartir / enlace rápido -->
+      <button id="shareBtn" class="flex items-center space-x-2 text-xs font-mono uppercase tracking-wider text-slate-300 hover:text-accentCyan transition-colors bg-surface/80 hover:bg-surfaceBorder border border-surfaceBorder px-3.5 py-1.5 rounded-lg active:scale-95">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+        </svg>
+        <span id="shareText">Compartir</span>
+      </button>
+    </header>
+
+    <!-- Contenido Hero Principal -->
+    <main class="flex-grow flex flex-col justify-center items-center px-4 sm:px-6 md:px-8 py-12 text-center max-w-5xl mx-auto w-full">
+      
+      <!-- Badge de Estado de Fase -->
+      <div class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-cyan-950/40 via-purple-950/40 to-slate-900/60 border border-cyan-500/30 text-cyan-300 text-xs font-mono font-medium tracking-wider uppercase mb-8 shadow-inner shadow-cyan-500/10 backdrop-blur-md">
+        <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+        <span>Fase de Arquitectura Privada // Acceso Anticipado</span>
+      </div>
+
+      <!-- Titular Intrínseco con Glitch y Gradiente -->
+      <h1 class="text-4xl sm:text-6xl md:text-7xl font-extrabold tracking-tight text-white mb-6 leading-tight select-none">
+        FANTASTICO!!! Algo está a punto de <br class="hidden sm:inline" />
+        <span class="glitch-title bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-indigo-300 to-fuchsia-400" data-text="redefinir las reglas.">
+          redefinir las reglas.
+        </span>
+      </h1>
+
+      <!-- Subtítulo Enigmático -->
+      <p class="text-base sm:text-lg md:text-xl text-slate-400 max-w-2xl font-light leading-relaxed mb-10">
+       Bienvenidos a una experiencia mitica
+      </p>
+
+      <!-- Barra de Estado de Despliegue Críptica -->
+      <div class="w-full max-w-md bg-surface/70 border border-surfaceBorder rounded-2xl p-4 mb-10 backdrop-blur-md shadow-2xl">
+        <div class="flex justify-between items-center text-xs font-mono mb-2">
+          <span class="text-slate-400 flex items-center space-x-1.5">
+            <span class="inline-block w-2 h-2 rounded-sm bg-cyan-400 animate-spin"></span>
+            <span>PROGRESO DE DESPLIEGUE</span>
+          </span>
+          <span class="text-cyan-400 font-bold tracking-wider" id="progressVal">87.4%</span>
+        </div>
+        <!-- Barra -->
+        <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden p-0.5 border border-slate-800">
+          <div class="h-full bg-gradient-to-r from-blue-500 via-cyan-400 to-fuchsia-500 rounded-full transition-all duration-1000 ease-out" style="width: 87.4%"></div>
+        </div>
+        <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-2">
+          <span>NÚCLEO v0.9.4</span>
+          <span>SINCRONIZANDO NODOS GLOBALES</span>
+        </div>
+      </div>
+
+      <!-- Formulario de Suscripción / Espera VIP -->
+      <div class="w-full max-w-md">
+        <form id="waitlistForm" class="flex flex-col sm:flex-row gap-2.5 p-1.5 rounded-2xl bg-surface/90 border border-surfaceBorder focus-within:border-cyan-400/60 shadow-xl transition-all duration-300 backdrop-blur-md relative group">
+          <div class="relative flex-grow flex items-center">
+            <svg class="w-5 h-5 text-slate-500 ml-3.5 absolute pointer-events-none group-focus-within:text-cyan-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207" />
+            </svg>
+            <input 
+              type="email" 
+              id="emailInput" 
+              required 
+              placeholder="Ingresa tu correo para recibir una clave..."
+              class="w-full bg-transparent pl-11 pr-4 py-3 text-sm text-slate-100 placeholder-slate-500 focus:outline-none font-sans"
+            >
+          </div>
+          <button 
+            type="submit" 
+            id="submitBtn"
+            class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-300 hover:to-blue-400 text-slate-950 font-semibold text-sm tracking-wide transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-cyan-500/25 flex items-center justify-center space-x-2 whitespace-nowrap cursor-pointer"
+          >
+            <span id="btnText">Solicitar Llave</span>
+            <svg id="btnIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </button>
+        </form>
+
+        <!-- Mensaje de confirmación dinámica -->
+        <div id="feedbackMessage" class="hidden mt-3 p-3 rounded-xl bg-cyan-950/50 border border-cyan-500/40 text-cyan-300 text-xs font-mono text-center animate-fade-in flex items-center justify-center space-x-2">
+          <svg class="w-4 h-4 text-cyan-400" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+          </svg>
+          <span id="feedbackText">Credencial encolada. Turno VIP asignado con éxito.</span>
+        </div>
+      </div>
+
+      <!-- Pistas / Características Confidenciales (Hover to Reveal) -->
+      <div class="mt-16 w-full max-w-4xl">
+        <div class="flex items-center justify-between mb-4 px-2">
+          <span class="text-xs font-mono uppercase tracking-wider text-slate-500">Módulos en desarrollo (Pasa el cursor para desencriptar)</span>
+          <span class="text-[11px] font-mono text-cyan-400/80">3 REGISTROS DETECTADOS</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
+          
+          <!-- Card 1 -->
+          <div class="teaser-card group p-5 rounded-2xl bg-surface/60 border border-surfaceBorder hover:border-cyan-500/40 transition-all duration-300 hover:shadow-lg hover:shadow-cyan-500/5 backdrop-blur-sm cursor-pointer">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-xs text-cyan-400/80 font-semibold">[ MOD_01 ]</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-mono">CONFIDENCIAL</span>
+            </div>
+            <h3 class="text-sm font-semibold text-slate-200 mb-2">Arquitectura Cero Latencia</h3>
+            <p class="text-xs leading-relaxed text-slate-400">
+              Diseñado con un motor basado en <span class="spoiler-text">ejecución cuántica en el borde</span> que supera cualquier métrica conocida de respuesta en tiempo real.
+            </p>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="teaser-card group p-5 rounded-2xl bg-surface/60 border border-surfaceBorder hover:border-purple-500/40 transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/5 backdrop-blur-sm cursor-pointer">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-xs text-purple-400/80 font-semibold">[ MOD_02 ]</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-mono">RESERVADO</span>
+            </div>
+            <h3 class="text-sm font-semibold text-slate-200 mb-2">Diseño Cognitivo Fluido</h3>
+            <p class="text-xs leading-relaxed text-slate-400">
+              Una interfaz inteligente que <span class="spoiler-text">predice y se adapta al pensamiento humano</span> eliminando menús convencionales.
+            </p>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="teaser-card group p-5 rounded-2xl bg-surface/60 border border-surfaceBorder hover:border-blue-500/40 transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/5 backdrop-blur-sm cursor-pointer">
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-mono text-xs text-blue-400/80 font-semibold">[ MOD_03 ]</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-mono">ENCRIPTADO</span>
+            </div>
+            <h3 class="text-sm font-semibold text-slate-200 mb-2">Privacidad de Espectro Total</h3>
+            <p class="text-xs leading-relaxed text-slate-400">
+              Cifrado autónomo punto a punto donde <span class="spoiler-text">los datos ni siquiera existen físicamente</span> en servidores de terceros.
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Footer Discreto -->
+    <footer class="w-full px-6 py-6 md:px-12 border-t border-surfaceBorder/40 bg-void/70 backdrop-blur-md flex flex-col sm:flex-row justify-between items-center text-xs font-mono text-slate-500 gap-4">
+      <div class="flex items-center space-x-4">
+        <span>© 2026 Todos los derechos reservados.</span>
+        <span class="hidden md:inline text-slate-700">•</span>
+        <span class="hidden md:inline">TODOS LOS SISTEMAS OPERACIONALES</span>
+      </div>
+
+      <div class="flex items-center space-x-6 text-slate-400">
+        <a href="#terminos" onclick="return false;" class="hover:text-cyan-400 transition-colors">Seguridad</a>
+        <a href="#manifiesto" onclick="return false;" class="hover:text-cyan-400 transition-colors">Manifiesto</a>
+        <a href="#contacto" onclick="return false;" class="hover:text-cyan-400 transition-colors">Transmisión</a>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Script interactivo: Canvas de constelaciones + microinteracciones -->
+  <script>
+    // --- 1. FONDO DE PARTÍCULAS INTERACTIVAS ---
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let particles = [];
+    const particleCount = 45;
+    const maxDistance = 140;
+
+    let mouse = {
+      x: null,
+      y: null,
+      radius: 160
+    };
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.vx = (Math.random() - 0.5) * 0.4;
+        this.vy = (Math.random() - 0.5) * 0.4;
+        this.size = Math.random() * 2 + 1;
+        this.baseAlpha = Math.random() * 0.4 + 0.2;
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+
+        // Rebote en bordes
+        if (this.x < 0 || this.x > width) this.vx *= -1;
+        if (this.y < 0 || this.y > height) this.vy *= -1;
+
+        // Reacción leve al cursor
+        if (mouse.x !== null) {
+          const dx = mouse.x - this.x;
+          const dy = mouse.y - this.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < mouse.radius) {
+            const force = (mouse.radius - dist) / mouse.radius;
+            const angle = Math.atan2(dy, dx);
+            this.x -= Math.cos(angle) * force * 1.5;
+            this.y -= Math.sin(angle) * force * 1.5;
+          }
+        }
+      }
+
+      draw() {
+        ctx.fillStyle = `rgba(0, 245, 212, ${this.baseAlpha})`;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function initParticles() {
+      particles = [];
+      for (let i = 0; i < particleCount; i++) {
+        particles.push(new Particle());
+      }
+    }
+
+    function connectParticles() {
+      for (let a = 0; a < particles.length; a++) {
+        for (let b = a + 1; b < particles.length; b++) {
+          const dx = particles[a].x - particles[b].x;
+          const dy = particles[a].y - particles[b].y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < maxDistance) {
+            const alpha = (1 - dist / maxDistance) * 0.15;
+            ctx.strokeStyle = `rgba(123, 44, 191, ${alpha})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(particles[a].x, particles[a].y);
+            ctx.lineTo(particles[b].x, particles[b].y);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, width, height);
+      for (let p of particles) {
+        p.update();
+        p.draw();
+      }
+      connectParticles();
+      requestAnimationFrame(animateParticles);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initParticles();
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+
+    window.addEventListener('mouseleave', () => {
+      mouse.x = null;
+      mouse.y = null;
+    });
+
+    // Iniciar simulación gráfica
+    resizeCanvas();
+    initParticles();
+    animateParticles();
+
+    // --- 2. MANEJO DEL FORMULARIO DE ESPERA ---
+    const waitlistForm = document.getElementById('waitlistForm');
+    const emailInput = document.getElementById('emailInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const feedbackMessage = document.getElementById('feedbackMessage');
+    const feedbackText = document.getElementById('feedbackText');
+
+    waitlistForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = emailInput.value.trim();
+      if (!email) return;
+
+      // Estado de carga elegante
+      submitBtn.disabled = true;
+      btnText.textContent = "Encriptando...";
+      submitBtn.classList.add('opacity-80', 'cursor-not-allowed');
+
+      setTimeout(() => {
+        // Simular éxito y confirmación criptográfica
+        submitBtn.disabled = false;
+        btnText.textContent = "Confirmado ✓";
+        submitBtn.classList.remove('opacity-80', 'cursor-not-allowed');
+        submitBtn.classList.add('bg-emerald-500', 'from-emerald-400', 'to-teal-500');
+
+        feedbackMessage.classList.remove('hidden');
+        feedbackText.textContent = `Acceso prioritario asegurado para ${email}. Clave enviada al nodo.`;
+
+        // Reset suave del input
+        emailInput.value = '';
+
+        // Restaurar estado del botón tras unos segundos
+        setTimeout(() => {
+          btnText.textContent = "Solicitar Llave";
+          submitBtn.classList.remove('bg-emerald-500', 'from-emerald-400', 'to-teal-500');
+        }, 5000);
+      }, 900);
+    });
+
+    // --- 3. ACCIÓN DE COMPARTIR ENLACE ---
+    const shareBtn = document.getElementById('shareBtn');
+    const shareText = document.getElementById('shareText');
+
+    shareBtn.addEventListener('click', () => {
+      // Uso de clipboard confiable
+      const tempInput = document.createElement('input');
+      tempInput.value = window.location.href;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        shareText.textContent = '¡Copiado!';
+        shareBtn.classList.add('text-accentCyan', 'border-cyan-400');
+        setTimeout(() => {
+          shareText.textContent = 'Compartir';
+          shareBtn.classList.remove('text-accentCyan', 'border-cyan-400');
+        }, 2200);
+      } catch (err) {
+        shareText.textContent = 'Enlace listo';
+      }
+      document.body.removeChild(tempInput);
+    });
+
+    // --- 4. MICRO-ANIMACIÓN DE PROGRESO DE DESPLIEGUE ---
+    // Oscilación minúscula y viva para simular compilación viva
+    setInterval(() => {
+      const progressEl = document.getElementById('progressVal');
+      const base = 87.4;
+      const variation = (Math.random() * 0.3 - 0.1).toFixed(2);
+      progressEl.textContent = `${(base + parseFloat(variation)).toFixed(1)}%`;
+    }, 3500);
+  </script>
+</body>
+</html>
